@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HINA Admin Dashboard — API Licensing &amp; Credits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-card: rgba(17, 25, 46, 0.72);
+      --bg-input: rgba(8, 13, 26, 0.88);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(16, 185, 129, 0.38);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(850px 450px at 10% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(800px 450px at 95% 10%, rgba(56, 189, 248, 0.1), transparent 55%),
+        var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+      transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #03150e; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.11); }
+    .btn-danger { background: var(--rose-soft); border-color: rgba(251, 113, 133, 0.35); color: #fecdd3; }
+    .btn-warn { background: var(--gold-soft); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; border-radius: 8px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .input, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--emerald); }
+
+    /* Login screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      padding: 32px;
+    }
+    .login-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e; font-weight: 800; font-size: 1.1rem;
+    }
+
+    /* Dashboard */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .dash-main { padding: 28px 0 60px; display: grid; gap: 22px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat-card { padding: 18px 20px; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+    .stat-val { font-size: 1.7rem; font-weight: 800; margin-top: 4px; }
+
+    .panel { padding: 22px; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-header h2 { font-size: 1.12rem; font-weight: 700; }
+
+    .create-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr 0.9fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* One-time key reveal */
+    .reveal-banner {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--border-strong);
+      display: none;
+      gap: 10px;
+    }
+    .reveal-banner.show { display: grid; }
+    .reveal-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .reveal-code {
+      flex: 1;
+      min-width: 240px;
+      background: #050811;
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #6ee7b7;
+      font-size: 0.88rem;
+      word-break: break-all;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .pill-active { background: var(--emerald-soft); color: #6ee7b7; }
+    .pill-suspended { background: var(--rose-soft); color: #fecdd3; }
+    .pill-expired { background: var(--gold-soft); color: #fde68a; }
+    .row-actions { display: flex; gap: 6px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 6, 14, 0.74);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { width: 100%; max-width: 430px; padding: 24px; }
+    .modal-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 70;
+      display: grid;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      max-width: 380px;
+    }
+    .toast.success { border-color: var(--border-strong); color: #a7f3d0; }
+    .toast.error { border-color: rgba(251, 113, 133, 0.55); color: #fecdd3; }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .create-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .stats-grid, .create-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-wrap">
+    <div class="glass login-card">
+      <div class="login-header">
+        <span class="brand-badge">ح</span>
+        <div>
+          <h1 style="font-size:1.25rem; font-weight:800;">HINA Admin Console</h1>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Master Key Licensing &amp; Credit Management</p>
+        </div>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="api-base-input">Live API Base URL</label>
+          <input id="api-base-input" class="input mono" type="url" required value="https://hina-heritage-islamic-nexus-atlas.onrender.com" />
+        </div>
+        <div class="field">
+          <label for="master-key-input">HINA_MASTER_API_KEY</label>
+          <input id="master-key-input" class="input mono" type="password" required placeholder="Enter Master API Key" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="login-btn">Sign In to Admin Dashboard</button>
+      </form>
+      <p style="margin-top:14px; font-size:0.77rem; color:var(--text-dim); text-align:center;">
+        Credentials stay strictly in <code class="mono">sessionStorage</code> and clear when this tab closes.
+        <a href="./index.html" style="color:#6ee7b7; display:inline-block; margin-top:6px;">← Back to Public API Portal</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dash-view" style="display:none;">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="brand-badge" style="width:34px; height:34px; font-size:0.95rem;">ح</span>
+          <div>
+            <strong style="font-size:0.98rem;">HINA Admin</strong>
+            <span id="connected-host" class="mono" style="display:block; font-size:0.72rem; color:var(--text-muted);"></span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="./index.html" class="btn btn-secondary btn-sm">Public Portal</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh Keys</button>
+          <button type="button" class="btn btn-danger btn-sm" id="logout-btn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container dash-main">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="glass stat-card">
+          <div class="stat-label">Total Clients</div>
+          <div class="stat-val" id="stat-total-clients">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Active Keys</div>
+          <div class="stat-val" id="stat-active-keys" style="color:#34d399;">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Total Credits Remaining</div>
+          <div class="stat-val" id="stat-credits-rem">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Total Credits Used</div>
+          <div class="stat-val" id="stat-credits-used" style="color:#fbbf24;">0</div>
+        </div>
+      </div>
+
+      <!-- Create Client Key -->
+      <div class="glass panel">
+        <div class="panel-header">
+          <h2>Create New Client API Key</h2>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Generates a <code class="mono">hina_live_…</code> key (raw key shown once)</span>
+        </div>
+
+        <form id="create-key-form" class="create-grid">
+          <div class="field" style="margin:0;">
+            <label for="new-client-name">Client Name</label>
+            <input id="new-client-name" class="input" type="text" required minlength="2" placeholder="e.g., Noor AI Mobile App" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="new-plan-name">Plan</label>
+            <select id="new-plan-name">
+              <option value="starter">starter (1,000)</option>
+              <option value="pro" selected>pro (5,000)</option>
+              <option value="enterprise">enterprise</option>
+              <option value="standard">standard</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="new-credits">Initial Credits</label>
+            <input id="new-credits" class="input mono" type="number" min="0" value="1000" required />
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="new-expiry">Expires In (Days, opt.)</label>
+            <input id="new-expiry" class="input mono" type="number" min="1" max="3650" placeholder="Lifetime" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="create-key-btn">Generate Key</button>
+        </form>
+
+        <div id="reveal-banner" class="reveal-banner" style="margin-top:16px;">
+          <strong style="font-size:0.86rem; color:#a7f3d0;">New Client API Key Created — Copy it now! It will never be displayed again.</strong>
+          <div class="reveal-row">
+            <div class="reveal-code mono" id="reveal-raw-key"></div>
+            <button type="button" class="btn btn-primary btn-sm" id="copy-raw-key-btn">Copy Raw Key</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dismiss-reveal-btn">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Keys Table -->
+      <div class="glass panel">
+        <div class="panel-header">
+          <h2>Issued Client Keys</h2>
+          <input id="search-keys-input" class="input" type="search" placeholder="Filter by client, plan, or prefix…" style="max-width:280px; padding:8px 12px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Prefix</th>
+                <th>Client Name</th>
+                <th>Plan</th>
+                <th>Credits Left</th>
+                <th>Total Used</th>
+                <th>Status</th>
+                <th>Expiry</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keys-tbody">
+              <tr><td colspan="8" style="text-align:center; color:var(--text-dim); padding:28px;">No keys loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ACTION MODAL (Add Credits / Update Expiry) -->
+  <div id="action-modal" class="modal-backdrop">
+    <div class="glass modal-card">
+      <div class="modal-title" id="modal-title">Update Key</div>
+      <div class="modal-sub" id="modal-sub"></div>
+      <form id="modal-form">
+        <div class="field" id="modal-credits-wrap">
+          <label for="modal-credits-input">Credits to Add</label>
+          <input id="modal-credits-input" class="input mono" type="number" min="1" value="1000" />
+        </div>
+        <div class="field" id="modal-expiry-wrap" style="display:none;">
+          <label for="modal-expiry-input">Extend Expiry (Days from today)</label>
+          <input id="modal-expiry-input" class="input mono" type="number" min="1" max="3650" value="30" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="modal-submit-btn">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    const SESSION_BASE_KEY = "hina_admin_api_base";
+    const SESSION_MASTER_KEY = "hina_admin_master_key";
+    const DEFAULT_API_BASE = "https://hina-heritage-islamic-nexus-atlas.onrender.com";
+
+    const $ = (id) => document.getElementById(id);
+    let cachedKeys = [];
+    let modalContext = null;
+
+    function showToast(message, type = "info") {
+      const wrap = $("toast-wrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value ?? "";
+      return div.innerHTML;
+    }
+
+    function getSessionAuth() {
+      return {
+        baseUrl: (sessionStorage.getItem(SESSION_BASE_KEY) || DEFAULT_API_BASE).replace(/\/+$/, ""),
+        masterKey: sessionStorage.getItem(SESSION_MASTER_KEY) || "",
+      };
+    }
+
+    async function apiFetch(path, options = {}) {
+      const { baseUrl, masterKey } = getSessionAuth();
+      const res = await fetch(`${baseUrl}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": masterKey,
+          ...(options.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function isKeyExpired(expiresAt) {
+      if (!expiresAt) return false;
+      return new Date(expiresAt).getTime() <= Date.now();
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "Lifetime";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function renderStats(keys) {
+      const totalClients = keys.length;
+      const activeKeys = keys.filter((k) => k.is_active && !isKeyExpired(k.expires_at)).length;
+      const totalRem = keys.reduce((acc, k) => acc + Number(k.credits_remaining || 0), 0);
+      const totalUsed = keys.reduce((acc, k) => acc + Number(k.total_credits_used || 0), 0);
+
+      $("stat-total-clients").textContent = totalClients.toLocaleString();
+      $("stat-active-keys").textContent = activeKeys.toLocaleString();
+      $("stat-credits-rem").textContent = totalRem.toLocaleString();
+      $("stat-credits-used").textContent = totalUsed.toLocaleString();
+    }
+
+    function renderKeysTable() {
+      const filter = $("search-keys-input").value.trim().toLowerCase();
+      const rows = cachedKeys.filter((k) => {
+        if (!filter) return true;
+        return (
+          (k.client_name || "").toLowerCase().includes(filter) ||
+          (k.plan_name || "").toLowerCase().includes(filter) ||
+          (k.key_prefix || "").toLowerCase().includes(filter)
+        );
+      });
+
+      const tbody = $("keys-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-dim); padding:28px;">No matching keys found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((k) => {
+        const expired = isKeyExpired(k.expires_at);
+        let pillHtml = `<span class="pill pill-active">Active</span>`;
+        if (!k.is_active) pillHtml = `<span class="pill pill-suspended">Suspended</span>`;
+        else if (expired) pillHtml = `<span class="pill pill-expired">Expired</span>`;
+
+        const toggleLabel = k.is_active ? "Suspend" : "Activate";
+        const toggleClass = k.is_active ? "btn-danger" : "btn-primary";
+
+        return `
+          <tr>
+            <td class="mono">${escapeHtml(k.key_prefix)}…</td>
+            <td><strong>${escapeHtml(k.client_name)}</strong></td>
+            <td><span class="mono">${escapeHtml(k.plan_name)}</span></td>
+            <td class="mono">${Number(k.credits_remaining || 0).toLocaleString()}</td>
+            <td class="mono">${Number(k.total_credits_used || 0).toLocaleString()}</td>
+            <td>${pillHtml}</td>
+            <td>${escapeHtml(formatDate(k.expires_at))}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="credits" data-id="${escapeHtml(k.id)}">+ Add Credits</button>
+                <button type="button" class="btn btn-warn btn-sm" data-action="expiry" data-id="${escapeHtml(k.id)}">Update Expiry</button>
+                <button type="button" class="btn ${toggleClass} btn-sm" data-action="toggle" data-id="${escapeHtml(k.id)}">${toggleLabel}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadKeys() {
+      const data = await apiFetch("/api/admin/keys");
+      cachedKeys = data.keys || [];
+      renderStats(cachedKeys);
+      renderKeysTable();
+    }
+
+    function openDashboard() {
+      const { baseUrl } = getSessionAuth();
+      $("login-view").style.display = "none";
+      $("dash-view").style.display = "block";
+      $("connected-host").textContent = baseUrl;
+    }
+
+    // Login handler
+    $("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const baseUrl = $("api-base-input").value.trim().replace(/\/+$/, "");
+      const masterKey = $("master-key-input").value.trim();
+      if (!baseUrl || !masterKey) return;
+
+      const btn = $("login-btn");
+      btn.disabled = true;
+      btn.textContent = "Verifying Master Key…";
+
+      sessionStorage.setItem(SESSION_BASE_KEY, baseUrl);
+      sessionStorage.setItem(SESSION_MASTER_KEY, masterKey);
+
+      try {
+        await loadKeys();
+        openDashboard();
+        showToast("Signed in to HINA Admin Console.", "success");
+      } catch (err) {
+        sessionStorage.removeItem(SESSION_MASTER_KEY);
+        showToast(`Authentication failed: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Admin Dashboard";
+      }
+    });
+
+    $("logout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_MASTER_KEY);
+      sessionStorage.removeItem(SESSION_BASE_KEY);
+      cachedKeys = [];
+      $("master-key-input").value = "";
+      $("dash-view").style.display = "none";
+      $("login-view").style.display = "grid";
+      showToast("Logged out.", "info");
+    });
+
+    $("refresh-btn").addEventListener("click", async () => {
+      try {
+        await loadKeys();
+        showToast("Client keys refreshed.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    $("search-keys-input").addEventListener("input", renderKeysTable);
+
+    // Sync default credit suggestion with plan dropdown
+    $("new-plan-name").addEventListener("change", (e) => {
+      const map = { starter: 1000, pro: 5000, enterprise: 100000, standard: 500 };
+      if (map[e.target.value] !== undefined) {
+        $("new-credits").value = map[e.target.value];
+      }
+    });
+
+    // Create New Client Key
+    $("create-key-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const client_name = $("new-client-name").value.trim();
+      const plan_name = $("new-plan-name").value;
+      const credits = Number($("new-credits").value);
+      const expRaw = $("new-expiry").value.trim();
+      const expires_in_days = expRaw ? Number(expRaw) : null;
+
+      const btn = $("create-key-btn");
+      btn.disabled = true;
+      btn.textContent = "Generating…";
+
+      try {
+        const created = await apiFetch("/api/admin/keys", {
+          method: "POST",
+          body: JSON.stringify({ client_name, plan_name, credits, expires_in_days }),
+        });
+        $("reveal-raw-key").textContent = created.raw_key;
+        $("reveal-banner").classList.add("show");
+        $("new-client-name").value = "";
+        $("new-expiry").value = "";
+        await loadKeys();
+        showToast(`API key created for ${created.client_name}.`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Key";
+      }
+    });
+
+    $("copy-raw-key-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("reveal-raw-key").textContent);
+      showToast("Raw API key copied to clipboard.", "success");
+    });
+    $("dismiss-reveal-btn").addEventListener("click", () => {
+      $("reveal-banner").classList.remove("show");
+      $("reveal-raw-key").textContent = "";
+    });
+
+    // Table actions
+    $("keys-tbody").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const keyObj = cachedKeys.find((k) => String(k.id) === String(id));
+      if (!keyObj) return;
+
+      if (action === "toggle") {
+        btn.disabled = true;
+        try {
+          await apiFetch(`/api/admin/keys/${encodeURIComponent(id)}/credits`, {
+            method: "POST",
+            body: JSON.stringify({ credits_to_add: 0, is_active: !keyObj.is_active }),
+          });
+          await loadKeys();
+          showToast(
+            `${keyObj.client_name} ${keyObj.is_active ? "suspended" : "activated"}.`,
+            "success"
+          );
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      modalContext = { id, action, keyObj };
+      $("modal-sub").textContent = `${keyObj.client_name} (${keyObj.key_prefix}…)`;
+      if (action === "credits") {
+        $("modal-title").textContent = "Add Credits";
+        $("modal-credits-wrap").style.display = "block";
+        $("modal-expiry-wrap").style.display = "none";
+        $("modal-credits-input").value = "1000";
+      } else if (action === "expiry") {
+        $("modal-title").textContent = "Update Expiry";
+        $("modal-credits-wrap").style.display = "none";
+        $("modal-expiry-wrap").style.display = "block";
+        $("modal-expiry-input").value = "30";
+      }
+      $("action-modal").classList.add("open");
+    });
+
+    $("modal-cancel-btn").addEventListener("click", () => {
+      $("action-modal").classList.remove("open");
+      modalContext = null;
+    });
+
+    $("modal-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!modalContext) return;
+      const { id, action, keyObj } = modalContext;
+      const submitBtn = $("modal-submit-btn");
+      submitBtn.disabled = true;
+
+      const payload =
+        action === "credits"
+          ? { credits_to_add: Number($("modal-credits-input").value) }
+          : { credits_to_add: 0, expires_in_days: Number($("modal-expiry-input").value) };
+
+      try {
+        await apiFetch(`/api/admin/keys/${encodeURIComponent(id)}/credits`, {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        $("action-modal").classList.remove("open");
+        modalContext = null;
+        await loadKeys();
+        showToast(
+          action === "credits"
+            ? `Added ${payload.credits_to_add} credits to ${keyObj.client_name}.`
+            : `Updated expiry for ${keyObj.client_name}.`,
+          "success"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Auto-resume active session if present
+    (async () => {
+      const { baseUrl, masterKey } = getSessionAuth();
+      $("api-base-input").value = baseUrl;
+      if (!masterKey) return;
+      try {
+        await loadKeys();
+        openDashboard();
+      } catch (_) {
+        sessionStorage.removeItem(SESSION_MASTER_KEY);
+      }
+    })();
+  </script>
+</body>
+</html>

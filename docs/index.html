@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HINA — Heritage Islamic Nexus Atlas | Commercial Hanafi Fiqh RAG API</title>
+  <meta name="description" content="Centralized Islamic Knowledge & Hanafi Fiqh RAG API backed by 139,000+ Quran, Sihah Sittah, Tafseer, and Classical Mutun passages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-surface: rgba(14, 21, 38, 0.72);
+      --bg-card: rgba(17, 25, 46, 0.68);
+      --bg-input: rgba(8, 13, 26, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(16, 185, 129, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --rose: #fb7185;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(16, 185, 129, 0.16), transparent 60%),
+        radial-gradient(800px 450px at 90% 5%, rgba(245, 158, 11, 0.11), transparent 55%),
+        radial-gradient(700px 500px at 50% 100%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg-deep);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Nav */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03130d;
+      font-weight: 800;
+      font-size: 1.05rem;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+    }
+    .brand-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; display: block; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+    .status-dot.online { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .status-dot.offline { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      font-family: inherit;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e;
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 30px rgba(16, 185, 129, 0.42); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(148, 163, 184, 0.35); }
+    .btn-sm { padding: 7px 13px; font-size: 0.8rem; border-radius: 9px; }
+
+    /* Glass Cards */
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--border-strong);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.65rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 900px;
+      margin: 0 auto 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #34d399 0%, #fbbf24 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 740px;
+      margin: 0 auto 30px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 42px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* Sections */
+    section { padding: 54px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 34px; }
+    .section-head h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .section-head p { color: var(--text-muted); font-size: 0.96rem; }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .feature-card { padding: 22px; }
+    .feature-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: var(--emerald-soft); color: #34d399;
+      font-weight: 700; margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 0.87rem; color: var(--text-muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .price-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .price-card.featured {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(17, 25, 46, 0.78));
+    }
+    .popular-tag {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #03150e;
+    }
+    .tier-name { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+    .tier-price { font-size: 2.2rem; font-weight: 800; margin: 10px 0 4px; letter-spacing: -0.03em; }
+    .tier-credits { font-size: 0.88rem; color: #6ee7b7; font-weight: 600; margin-bottom: 18px; }
+    .tier-list { list-style: none; display: grid; gap: 9px; margin-bottom: 24px; font-size: 0.88rem; color: var(--text-muted); }
+    .tier-list li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
+
+    /* Playground */
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .panel { padding: 24px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
+    .input, select, textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { min-height: 104px; resize: vertical; }
+    .input-row { display: flex; gap: 8px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preset-chip {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .preset-chip:hover { color: var(--text); border-color: var(--emerald); }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge-cache { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .badge-rag { background: var(--emerald-soft); color: #6ee7b7; border-color: var(--border-strong); }
+    .badge-web { background: var(--gold-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+
+    .answer-box { display: grid; gap: 12px; }
+    .answer-section {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(8, 13, 26, 0.7);
+      border: 1px solid var(--border);
+    }
+    .answer-section h4 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6ee7b7;
+      margin-bottom: 6px;
+    }
+    .answer-section p { font-size: 0.9rem; color: var(--text); white-space: pre-wrap; }
+    .empty-state {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* Code Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tab-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--border-strong);
+      color: #6ee7b7;
+    }
+    pre.code-block {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 46px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-top: 30px;
+    }
+    footer strong { color: var(--text); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: grid;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      max-width: 360px;
+    }
+    .toast.success { border-color: var(--border-strong); }
+    .toast.error { border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+
+    @media (max-width: 960px) {
+      .stats-grid, .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .pricing-grid, .playground-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 540px) {
+      .stats-grid, .features-grid { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">ح</span>
+        <span>
+          HINA-Core
+          <span class="brand-sub">Heritage Islamic Nexus Atlas</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Architecture</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#playground">Playground</a>
+        <a href="#docs">API Docs</a>
+        <a href="./admin.html">Admin</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="status-pill" id="api-status-pill">
+          <span class="status-dot" id="api-status-dot"></span>
+          <span id="api-status-text">Checking API…</span>
+        </span>
+        <a href="#playground" class="btn btn-primary btn-sm">Try API</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">Strictly Hanafi Fiqh (Mufta Bihi) · Commercial SaaS API</div>
+        <h1>
+          Grounded Islamic Knowledge &amp;
+          <span class="gradient-text">Zero-Hallucination Hanafi RAG API</span>
+        </h1>
+        <p>
+          Build Islamic apps like Noor AI, fatwa assistants, and study portals on top of
+          <strong>139,105+</strong> verified vector passages across the Holy Quran, Sihah Sittah,
+          Ma'ariful Quran, Tafsir Ibn Kathir, Bahishti Zewar, and Classical Hanafi Mutun —
+          with authentic scholarly live web search fallback.
+        </p>
+        <div class="hero-cta">
+          <a href="#playground" class="btn btn-primary">Launch Live Playground</a>
+          <a href="#pricing" class="btn btn-secondary">View Plans &amp; Credits</a>
+          <a href="#docs" class="btn btn-secondary">Integration Docs</a>
+        </div>
+
+        <div class="stats-grid">
+          <div class="glass stat-card">
+            <div class="stat-value">139,105+</div>
+            <div class="stat-label">Verified Vector Chunks</div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-value">Hanafi</div>
+            <div class="stat-label">Strict Mufta Bihi Maslak</div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-value">Multi-Lang</div>
+            <div class="stat-label">Roman Hindi · English · Urdu</div>
+          </div>
+          <div class="glass stat-card">
+            <div class="stat-value">Semantic Cache</div>
+            <div class="stat-label">Sub-second Repeat Queries</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Trustworthy Islamic AI Applications</h2>
+          <p>Every response separates primary sources, enforces anti-hallucination guardrails, and reports exact provenance.</p>
+        </div>
+        <div class="features-grid">
+          <div class="glass feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Classical &amp; Scriptural Corpus</h3>
+            <p>Full Quran (Arabic, English, Hindi), Sihah Sittah + Muwatta, Ma'ariful Quran, Ibn Kathir, Bahishti Zewar, Al-Hidayah, Quduri, and Nur al-Idah.</p>
+          </div>
+          <div class="glass feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Roman Hindi Normalization</h3>
+            <p>Automatically normalizes Romanized Hindi/Urdu questions into Islamic legal terminology while replying in the user's chosen script.</p>
+          </div>
+          <div class="glass feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Authentic Live Web Fallback</h3>
+            <p>When vector search finds no strong match, HINA grounds live search strictly on Darul Ifta Deoband, IslamQA.org, SeekersGuidance, AskImam, Sunnah.com, and Quran.com.</p>
+          </div>
+          <div class="glass feature-card">
+            <div class="feature-icon">04</div>
+            <h3>Credit-Metered Licensing</h3>
+            <p>SHA-256 hashed client API keys, atomic Postgres credit locks, expiry controls, usage logs, and <code class="mono">X-Credits-Remaining</code> response headers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple Credit-Based API Pricing</h2>
+          <p>Start building your Islamic mobile or web product today. Pay only for what your users ask.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="glass price-card">
+            <div>
+              <div class="tier-name">Starter</div>
+              <div class="tier-price">₹499</div>
+              <div class="tier-credits">1,000 API Credits</div>
+              <ul class="tier-list">
+                <li>Access to full 139,105+ Qdrant corpus</li>
+                <li>Roman Hindi, English &amp; Urdu output</li>
+                <li>Semantic query cache hits included</li>
+                <li>Live scholarly web search fallback</li>
+                <li>Self-service credit status endpoint</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/?text=Assalamu%20Alaikum%2C%20I%20would%20like%20the%20HINA%20API%20Starter%20plan%20(%E2%82%B9499%20%2F%201%2C000%20Credits).">
+              Get API Key / Contact on WhatsApp
+            </a>
+          </div>
+
+          <div class="glass price-card featured">
+            <span class="popular-tag">MOST POPULAR</span>
+            <div>
+              <div class="tier-name">Pro</div>
+              <div class="tier-price">₹1,999</div>
+              <div class="tier-credits">5,000 API Credits</div>
+              <ul class="tier-list">
+                <li>Everything in Starter at 20% lower cost</li>
+                <li>Priority query throughput for mobile apps</li>
+                <li>Structured Quran, Hadith &amp; Fiqh JSON</li>
+                <li>Real-time <span class="mono">X-Credits-Remaining</span> headers</li>
+                <li>Direct developer onboarding support</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/?text=Assalamu%20Alaikum%2C%20I%20would%20like%20the%20HINA%20API%20Pro%20plan%20(%E2%82%B91%2C999%20%2F%205%2C000%20Credits).">
+              Get API Key / Contact on WhatsApp
+            </a>
+          </div>
+
+          <div class="glass price-card">
+            <div>
+              <div class="tier-name">Enterprise</div>
+              <div class="tier-price">Custom</div>
+              <div class="tier-credits">Unlimited / High-Volume</div>
+              <ul class="tier-list">
+                <li>Custom or unlimited credit allocation</li>
+                <li>Dedicated licensing &amp; SLA guarantee</li>
+                <li>Custom Islamic datasets &amp; metadata filters</li>
+                <li>Multi-app client key management</li>
+                <li>Priority architecture consultation</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/?text=Assalamu%20Alaikum%2C%20I%20am%20interested%20in%20the%20HINA%20API%20Enterprise%20plan.">
+              Get API Key / Contact on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="playground">
+      <div class="container">
+        <div class="section-head">
+          <h2>Live API Playground</h2>
+          <p>Test <code class="mono">POST /api/ask</code> and <code class="mono">GET /api/account/credits</code> directly against the live Render deployment.</p>
+        </div>
+
+        <div class="playground-grid">
+          <div class="glass panel">
+            <div class="field">
+              <label for="pg-api-key">Client or Master X-API-Key</label>
+              <div class="input-row">
+                <input id="pg-api-key" type="password" class="input mono" placeholder="hina_live_..." autocomplete="off" />
+                <button type="button" class="btn btn-secondary btn-sm" id="toggle-key-btn">Show</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pg-language">Response Language</label>
+              <select id="pg-language">
+                <option value="roman_hindi" selected>roman_hindi (Roman Hindi / Urdu)</option>
+                <option value="english">english (English)</option>
+                <option value="urdu">urdu (Urdu Script)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="pg-query">Your Question</label>
+              <textarea id="pg-query" placeholder="e.g., Wudu todne wali cheezein kya hain?"></textarea>
+            </div>
+
+            <div class="presets">
+              <button type="button" class="preset-chip" data-q="Wudu todne wali cheezein kya hain?" data-lang="roman_hindi">Wudu nullifiers</button>
+              <button type="button" class="preset-chip" data-q="Witr namaz padhne ka sahi tarika kya hai?" data-lang="roman_hindi">Witr Salah</button>
+              <button type="button" class="preset-chip" data-q="Is Zakat obligatory on personal gold jewelry in Hanafi Fiqh?" data-lang="english">Zakat on jewelry</button>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="ask-btn">Ask HINA</button>
+              <button type="button" class="btn btn-secondary" id="credits-btn">Check Credits</button>
+            </div>
+          </div>
+
+          <div class="glass panel">
+            <div class="result-meta" id="result-meta">
+              <span class="badge">Endpoint: POST /api/ask</span>
+              <span class="badge" id="source-badge" style="display:none;"></span>
+              <span class="badge" id="credits-badge" style="display:none;"></span>
+              <span class="badge" id="latency-badge" style="display:none;"></span>
+            </div>
+
+            <div id="result-container" class="empty-state">
+              Enter your <code class="mono">X-API-Key</code> and ask a question to inspect live Quran, Hadith, and Hanafi Fiqh references.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="container">
+        <div class="section-head">
+          <h2>Developer Integration Docs</h2>
+          <p>Drop-in snippets for mobile, web, and backend clients. All requests authenticate with <code class="mono">X-API-Key</code>.</p>
+        </div>
+
+        <div class="glass panel">
+          <div class="tabs-bar">
+            <div class="tab-buttons" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="curl">cURL</button>
+              <button type="button" class="tab-btn" data-tab="flutter">Flutter (Dart)</button>
+              <button type="button" class="tab-btn" data-tab="js">JavaScript (Fetch)</button>
+              <button type="button" class="tab-btn" data-tab="python">Python (Requests)</button>
+              <button type="button" class="tab-btn" data-tab="credits">Check Credits</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-code-btn">Copy Snippet</button>
+          </div>
+          <pre class="code-block" id="code-display"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Developed by Diamondz Technologiez in association with Hina Digital Solutions.</strong></p>
+      <p style="margin-top:4px;">Powered by Zaki Ahmad Foundation &amp; Trust. · Strictly Hanafi Fiqh.</p>
+    </div>
+  </footer>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    const API_BASE_URL = "https://hina-heritage-islamic-nexus-atlas.onrender.com";
+
+    const CODE_SNIPPETS = {
+      curl: `curl -X POST "${API_BASE_URL}/api/ask" \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: YOUR_HINA_API_KEY" \\
+  -d '{
+    "query": "Wudu todne wali cheezein kya hain?",
+    "language": "roman_hindi"
+  }'`,
+      flutter: `import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+Future<Map<String, dynamic>> askHina({
+  required String apiKey,
+  required String query,
+  String language = 'roman_hindi',
+}) async {
+  final res = await http.post(
+    Uri.parse('${API_BASE_URL}/api/ask'),
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-Key': apiKey,
+    },
+    body: jsonEncode({
+      'query': query,
+      'language': language,
+    }),
+  );
+
+  if (res.statusCode != 200) {
+    throw Exception('HINA API error (\${res.statusCode}): \${res.body}');
+  }
+  final remaining = res.headers['x-credits-remaining'];
+  return {
+    'creditsRemaining': remaining,
+    'data': jsonDecode(res.body),
+  };
+}`,
+      js: `const response = await fetch("${API_BASE_URL}/api/ask", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "X-API-Key": "YOUR_HINA_API_KEY"
+  },
+  body: JSON.stringify({
+    query: "Wudu todne wali cheezein kya hain?",
+    language: "roman_hindi"
+  })
+});
+
+const remainingCredits = response.headers.get("X-Credits-Remaining");
+const data = await response.json();
+console.log({ remainingCredits, data });`,
+      python: `import requests
+
+resp = requests.post(
+    "${API_BASE_URL}/api/ask",
+    headers={
+        "Content-Type": "application/json",
+        "X-API-Key": "YOUR_HINA_API_KEY",
+    },
+    json={
+        "query": "Wudu todne wali cheezein kya hain?",
+        "language": "roman_hindi",
+    },
+    timeout=30,
+)
+resp.raise_for_status()
+print("Credits left:", resp.headers.get("X-Credits-Remaining"))
+print(resp.json())`,
+      credits: `curl -X GET "${API_BASE_URL}/api/account/credits" \\
+  -H "X-API-Key: YOUR_CLIENT_API_KEY"
+
+# Example Response:
+# {
+#   "client_name": "Noor AI App",
+#   "plan_name": "pro",
+#   "credits_remaining": 4992,
+#   "total_credits_used": 8,
+#   "is_active": true,
+#   "expires_at": null
+# }`
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(message, type = "info") {
+      const wrap = $("toast-wrap");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value ?? "";
+      return div.innerHTML;
+    }
+
+    async function checkApiHealth() {
+      const dot = $("api-status-dot");
+      const txt = $("api-status-text");
+      try {
+        const res = await fetch(`${API_BASE_URL}/health`);
+        if (res.ok) {
+          dot.className = "status-dot online";
+          txt.textContent = "API Online";
+          return;
+        }
+        dot.className = "status-dot offline";
+        txt.textContent = `Status ${res.status}`;
+      } catch (_) {
+        dot.className = "status-dot offline";
+        txt.textContent = "Wake / Offline";
+      }
+    }
+
+    // Code tabs
+    let activeTab = "curl";
+    function renderCode() {
+      $("code-display").textContent = CODE_SNIPPETS[activeTab];
+    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderCode();
+      });
+    });
+    $("copy-code-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(CODE_SNIPPETS[activeTab]);
+      showToast("Code snippet copied to clipboard.", "success");
+    });
+
+    // Playground helpers
+    $("toggle-key-btn").addEventListener("click", () => {
+      const inp = $("pg-api-key");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      $("toggle-key-btn").textContent = show ? "Hide" : "Show";
+    });
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("pg-query").value = chip.dataset.q;
+        $("pg-language").value = chip.dataset.lang;
+      });
+    });
+
+    function renderAskSuccess(data, remaining, elapsedMs) {
+      const srcBadge = $("source-badge");
+      const mode = data.source_mode || "qdrant_rag";
+      srcBadge.style.display = "inline-flex";
+      srcBadge.textContent = `source_mode: ${mode}`;
+      srcBadge.className = "badge " + (
+        mode === "cache" ? "badge-cache" : mode === "live_web_fallback" ? "badge-web" : "badge-rag"
+      );
+
+      const credBadge = $("credits-badge");
+      if (remaining !== null) {
+        credBadge.style.display = "inline-flex";
+        credBadge.textContent = `Credits Left: ${remaining}`;
+      }
+
+      const latBadge = $("latency-badge");
+      latBadge.style.display = "inline-flex";
+      latBadge.textContent = `${elapsedMs} ms`;
+
+      const container = $("result-container");
+      container.className = "answer-box";
+      container.innerHTML = `
+        <div class="answer-section">
+          <h4>Direct Solution</h4>
+          <p>${escapeHtml(data.direct_solution)}</p>
+        </div>
+        <div class="answer-section">
+          <h4>Quran Reference</h4>
+          <p>${escapeHtml(data.quran_reference)}</p>
+        </div>
+        <div class="answer-section">
+          <h4>Hadith Reference</h4>
+          <p>${escapeHtml(data.hadith_reference)}</p>
+        </div>
+        <div class="answer-section">
+          <h4>Ulema &amp; Hanafi Fiqh Note</h4>
+          <p>${escapeHtml(data.ulema_fiqh_note)}</p>
+        </div>
+        <div class="answer-section">
+          <h4>Attribution</h4>
+          <p>${escapeHtml(data.powered_by)}</p>
+        </div>
+      `;
+    }
+
+    $("ask-btn").addEventListener("click", async () => {
+      const apiKey = $("pg-api-key").value.trim();
+      const query = $("pg-query").value.trim();
+      const language = $("pg-language").value;
+
+      if (!apiKey) return showToast("Please enter your X-API-Key.", "error");
+      if (query.length < 2) return showToast("Please enter a valid question.", "error");
+
+      const btn = $("ask-btn");
+      btn.disabled = true;
+      btn.textContent = "Querying HINA…";
+      const t0 = performance.now();
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/ask`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-API-Key": apiKey,
+          },
+          body: JSON.stringify({ query, language }),
+        });
+        const elapsed = Math.round(performance.now() - t0);
+        const body = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(body.detail || `HTTP ${res.status}`);
+        }
+        renderAskSuccess(body, res.headers.get("X-Credits-Remaining"), elapsed);
+        showToast("Response received.", "success");
+      } catch (err) {
+        $("result-container").className = "empty-state";
+        $("result-container").textContent = `Error: ${err.message}`;
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask HINA";
+      }
+    });
+
+    $("credits-btn").addEventListener("click", async () => {
+      const apiKey = $("pg-api-key").value.trim();
+      if (!apiKey) return showToast("Enter your client X-API-Key first.", "error");
+
+      const btn = $("credits-btn");
+      btn.disabled = true;
+      btn.textContent = "Checking…";
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/account/credits`, {
+          headers: { "X-API-Key": apiKey },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+        $("source-badge").style.display = "none";
+        $("latency-badge").style.display = "none";
+        $("credits-badge").style.display = "inline-flex";
+        $("credits-badge").textContent = `Credits Left: ${data.credits_remaining}`;
+
+        $("result-container").className = "answer-box";
+        $("result-container").innerHTML = `
+          <div class="answer-section">
+            <h4>Client Account Status</h4>
+            <p>Client: ${escapeHtml(data.client_name)}
+Plan: ${escapeHtml(data.plan_name)}
+Credits Remaining: ${escapeHtml(String(data.credits_remaining))}
+Total Credits Used: ${escapeHtml(String(data.total_credits_used))}
+Active: ${data.is_active ? "Yes" : "Suspended"}
+Expires At: ${escapeHtml(data.expires_at || "Lifetime")}</p>
+          </div>
+        `;
+        showToast("Account credits loaded.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Check Credits";
+      }
+    });
+
+    renderCode();
+    checkApiHealth();
+  </script>
+</body>
+</html>
